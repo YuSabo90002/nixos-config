@@ -147,7 +147,12 @@ in {
         Name=skk
         Layout=
 
+        # Meltype はお試し中 (pkgs/meltype)
         [Groups/0/Items/2]
+        Name=meltype
+        Layout=
+
+        [Groups/0/Items/3]
         Name=keyboard-us
         Layout=
 

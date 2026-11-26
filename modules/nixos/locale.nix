@@ -57,6 +57,9 @@
       # 見つかる。明示パスを書くと探索へのフォールバックが無効になる。
       fcitx5-sekka
       sekka-dict
+
+      # Meltype (半角/全角 不要の日英自動判別)。pkgs/meltype 参照
+      meltype
     ];
   };
 

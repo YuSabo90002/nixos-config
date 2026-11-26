@@ -29,6 +29,11 @@
     };
   })
 
+  # Meltype (日本語入力, fcitx5 アドオン)。pkgs/meltype 参照
+  (final: _prev: {
+    meltype = final.callPackage ../pkgs/meltype { };
+  })
+
   inputs.llm-agents.overlays.shared-nixpkgs
   inputs.nix-vscode-extensions.overlays.default
 ]
