@@ -165,16 +165,16 @@
     "fcitx5-sekka": {
       "flake": false,
       "locked": {
-        "lastModified": 1795855745,
-        "narHash": "sha256-0vmSxNEURYBtf95jG8pCogtF+gFHiY+JQyDgyE9Vo4k=",
+        "lastModified": 1795929616,
+        "narHash": "sha256-g9Va9dI9dRxjb4ZW2xKyZbpofa3n+CX/BUNEfBnhBhY=",
         "owner": "YuSabo90002",
         "repo": "fcitx5-sekka",
-        "rev": "6840dc1d1ad8e3993ab1b99da76de3057b913818",
+        "rev": "96188f25ddc3afbf1dcc40a344a27ab95b0cb1b4",
         "type": "github"
       },
       "original": {
         "owner": "YuSabo90002",
-        "ref": "v0.7.1",
+        "ref": "v0.9.0",
         "repo": "fcitx5-sekka",
         "type": "github"
       }
@@ -303,16 +303,16 @@
     "libsekka": {
       "flake": false,
       "locked": {
-        "lastModified": 1795855743,
-        "narHash": "sha256-SyY80n1JKZOouLRRxaZiRwACxBvMiSSmcdkAfRsmNEw=",
+        "lastModified": 1795929614,
+        "narHash": "sha256-xIwK+vj1VNVQJvgNif6AX//JxNCn8ER7+JDFBNsI/gA=",
         "owner": "YuSabo90002",
         "repo": "libsekka",
-        "rev": "2878e88a5148dc9d0e055396a771602a47560b95",
+        "rev": "b788808ce13bb262ff9000f886b903abecc5695b",
         "type": "github"
       },
       "original": {
         "owner": "YuSabo90002",
-        "ref": "v0.7.1",
+        "ref": "v0.9.0",
         "repo": "libsekka",
         "type": "github"
       }
