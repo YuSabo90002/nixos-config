@@ -82,7 +82,7 @@
       inputs.astal.follows = "astal-greeter";
     };
     astal-greeter = {
-      url = "github:aylur/astal/d8738f97ed01f4d87f668df35fa7bbad795c9e49";
+      url = "github:aylur/astal/b7aaf4ce69ebb3c5b1818d524e04b23bc755a97d";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
   };
