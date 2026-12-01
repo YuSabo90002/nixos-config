@@ -25,7 +25,7 @@ in {
   # Nix設定
   nix = {
     settings = {
-      experimental-features = "nix-command flakes configurable-impure-env";
+      experimental-features = [ "nix-command" "flakes" "configurable-impure-env" ];
       flake-registry = "";
       nix-path = config.nix.nixPath;
       extra-substituters = [ "https://cache.numtide.com" ];
@@ -74,11 +74,12 @@ in {
   # KMSCON: TTYで日本語表示可能なターミナル
   services.kmscon = {
     enable = true;
-    hwRender = true;
-    fonts = [
-      { name = "HackGen Console NF"; package = pkgs.hackgen-nf-font; }
-    ];
-    extraConfig = "font-size=16";
+    # 26.11 で fonts/extraConfig/hwRender は config.* (kmscon.conf) に統合された
+    config = {
+      hwaccel = true;
+      font-name = "HackGen Console NF";
+      font-size = 16;
+    };
   };
 
   # claude-code-seccomp の share/ をシステムプロファイルに含める

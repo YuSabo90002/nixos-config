@@ -7,12 +7,14 @@ let
   primary = lib.head (lib.filter (m: m.primary) config.my.monitors);
   primaryRes = "${toString primary.width}x${toString primary.height}";
 
-  # greetd 用 Hyprland の monitor 行
+  # greetd 用 Hyprland の monitor 定義 (Lua)
   # 先頭のキャッチオールが無いと、外部ディスプレイだけ繋いだ状態 (蓋を閉じた
   # ドッキング運用など) でログイン画面がどこにも出ない。同じ出力に複数当たると
   # 後の方が勝つので、キャッチオールは明示指定より前に置く。
-  greeterMonitorLines = "monitor = , preferred, auto, auto\n" + lib.concatMapStringsSep "\n" (m:
-    "monitor = ${m.output}, ${toString m.width}x${toString m.height}@${toString m.refresh}, ${toString m.x}x${toString m.y}, ${toString m.scale}"
+  greeterMonitorLines = ''
+    hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+  '' + lib.concatMapStringsSep "\n" (m:
+    ''hl.monitor({ output = "${m.output}", mode = "${toString m.width}x${toString m.height}@${toString m.refresh}", position = "${toString m.x}x${toString m.y}", scale = ${toString m.scale} })''
   ) config.my.monitors;
 
   wallpaperSrc = builtins.fetchurl {
@@ -55,10 +57,9 @@ in
   # bindpid の停止は OnSuccess=wayland-session-shutdown.target (replace-irreversibly)
   # でセッション全体を落とし、巻き込まれた switch-to-configuration が exit 101 で死んで
   # iwd 等が止まったまま残る。セッション中は再起動させず、次回ログインで反映させる。
+  # wayland-wm@ / wayland-wm-env@ / wayland-session-bindpid@ は 26.11 の uwsm
+  # モジュールが restartIfChanged = false を付けるようになったので、残りだけ手当てする。
   systemd.user.units = lib.genAttrs [
-    "wayland-wm@.service"
-    "wayland-wm-env@.service"
-    "wayland-session-bindpid@.service"
     "wayland-wm-app-daemon.service"
     "wayland-session-waitenv.service"
   ] (_: {
@@ -75,23 +76,33 @@ in
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
   # グリーター: AGS v3 + astal-greet を Hyprland(stable) 上で起動
+  # Hyprland 0.57 (26.11 の stable) から hyprlang 設定は読めず、-c で渡したファイルも
+  # Lua として解釈される。拡張子も .lua にしておく。
   services.greetd = {
     enable = true;
     settings.default_session.command =
-      "${pkgs.hyprland}/bin/Hyprland -c /etc/greetd/hyprland.conf";
+      "${pkgs.hyprland}/bin/Hyprland -c /etc/greetd/hyprland.lua";
   };
 
-  environment.etc."greetd/hyprland.conf".text = ''
+  environment.etc."greetd/hyprland.lua".text = ''
     ${greeterMonitorLines}
-    env = GREETER_SESSION_CMD,${sessionScript}
-    env = PRIMARY_MONITOR,${primary.output}
-    exec-once = ${pkgs.swaybg}/bin/swaybg -i ${blurredWallpaper}/wallpaper.jpg -m fill
-    exec-once = ${greeterAgs}/bin/ags run -d ${../../ags/greeter}; ${pkgs.hyprland}/bin/hyprctl dispatch exit
-    misc {
-      disable_hyprland_logo = true
-      disable_splash_rendering = true
-      disable_watchdog_warning = true
-    }
+
+    hl.env("GREETER_SESSION_CMD", "${sessionScript}")
+    hl.env("PRIMARY_MONITOR", "${primary.output}")
+
+    hl.config({
+      misc = {
+        disable_hyprland_logo = true,
+        disable_splash_rendering = true,
+        disable_watchdog_warning = true,
+      },
+    })
+
+    hl.on("hyprland.start", function()
+      hl.exec_cmd("${pkgs.swaybg}/bin/swaybg -i ${blurredWallpaper}/wallpaper.jpg -m fill")
+      -- ログイン成功で ags が終了したらグリーターの Hyprland も閉じる
+      hl.exec_cmd("${greeterAgs}/bin/ags run -d ${../../ags/greeter}; ${pkgs.hyprland}/bin/hyprctl dispatch 'hl.dsp.exit()'")
+    end)
   '';
 
   # hyprlock用PAM認証

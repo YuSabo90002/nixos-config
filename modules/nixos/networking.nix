@@ -61,6 +61,11 @@ in
       };
     };
 
+    # switch 時に iwd を「先に止めて最後に起動」(stopIfChanged の既定) させない。
+    # 2026-12-01 の 26.11 switch で、iwd 停止 → networkd / wait-online の再起動待ちで
+    # s-t-c が詰まり、iwd が起動されないままネットが落ちた。その場で restart させる。
+    systemd.services.iwd.stopIfChanged = false;
+
     services.resolved = {
       enable = true;
       settings.Resolve.MulticastDNS = true;

@@ -6,6 +6,8 @@
 
   programs.nushell = {
     enable = true;
+    # 26.11 で既定が true に変わった。従来どおりの挙動を明示的に維持
+    loadSessionVariables = false;
     settings = {
       show_banner = false;
       completions = {

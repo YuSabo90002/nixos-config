@@ -108,39 +108,46 @@ in {
   # 画像ビューワ (Wayland ネイティブ、装飾なし)
   programs.swayimg = {
     enable = true;
-    settings = {
-      general = {
-        mode = "viewer";
-        size = "image";   # 画像の実サイズにウィンドウを合わせる
-        decoration = "no";
-        app_id = "swayimg";
-      };
+    # swayimg 5.x で INI 設定は廃止され Lua (init.lua) に移行した。
+    # 未設定の項目・キーバインドは組み込みの既定値 (share/swayimg/example.lua) のまま
+    initLua = ''
+      swayimg.mode = "viewer"
+      swayimg.decoration = false
+      swayimg.appid = "swayimg"
+      swayimg.antialiasing = true
 
-      viewer = {
-        window = "#00000000"; # 背景は透過
-        scale = "optimal";
-        antialiasing = "mks13";
-      };
+      -- 1 枚開いても同ディレクトリの画像を送れるようにする
+      swayimg.imagelist.adjacent = true
+      swayimg.imagelist.order = "numeric"
 
-      # 1 枚開いても同ディレクトリの画像を送れるようにする
-      list = {
-        all = "yes";
-        order = "numeric";
-      };
+      -- オーバーレイ表示は既定で消す (t でトグル。旧設定に合わせて i でも)
+      swayimg.text.visible = false
 
-      gallery = {
-        size = "200";
-        pstore = "yes"; # サムネイルを永続キャッシュ
-      };
+      swayimg.viewer.default_scale = "optimal"
+      swayimg.viewer.set_window_background(0x00000000) -- 背景は透過
 
-      # オーバーレイ表示は既定で消す (viewer 上で `i` でトグル)
-      info.show = "no";
+      -- 旧 size=image 相当: 最初に開いた画像の実サイズにウィンドウを合わせる
+      local sized = false
+      swayimg.viewer.on_image_change(function()
+        if sized then return end
+        local img = swayimg.viewer.get_image()
+        if img then
+          sized = true
+          swayimg.set_window_size(img.width, img.height)
+        end
+      end)
 
-      "keys.viewer" = {
-        # gallery は Return、slideshow は s (既定どおり)
-        "Shift+g" = "mode gallery";
-      };
-    };
+      swayimg.gallery.thumb_size = 200
+      swayimg.gallery.pstore = true -- サムネイルを永続キャッシュ
+
+      -- gallery は Return、slideshow は s (既定どおり)
+      swayimg.viewer.on_key("Shift+g", function()
+        swayimg.mode = "gallery"
+      end)
+      swayimg.viewer.on_key("i", function()
+        swayimg.text.visible = not swayimg.text.visible
+      end)
+    '';
   };
 
   # moshi-hook の常駐。エージェントの hook が叩く Unix socket を張り、
@@ -233,6 +240,7 @@ in {
   };
 
   home.pointerCursor = {
+    enable = true;
     package = pkgs.bibata-cursors;
     name = "Bibata-Modern-Classic";
     size = 24;
