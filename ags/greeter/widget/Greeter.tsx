@@ -8,7 +8,7 @@ import Greet from "gi://AstalGreet?version=0.1"
 
 // Greet.login() は auth_error 時に throw せず Error レスポンスを返したまま
 // 後続の StartSession を呼び、結果として AGS が compositor を exit させてしまう。
-// CreateSession → PostAuthMesssage → StartSession を自前で呼び、
+// CreateSession → PostAuthMessage → StartSession を自前で呼び、
 // 各 Response の型を判定して正しく失敗をハンドリングする。
 Gio._promisify(Greet.Request.prototype, "send", "send_finish")
 
@@ -47,11 +47,11 @@ export default function Greeter(gdkmonitor: Gdk.Monitor | null) {
     }
 
     if (resp instanceof Greet.AuthMessage) {
-      resp = await new Greet.PostAuthMesssage({ response: password }).send()
+      resp = await new Greet.PostAuthMessage({ response: password }).send()
     }
     while (resp instanceof Greet.AuthMessage) {
       // INFO/ERROR 等の追加メッセージには空応答で進める
-      resp = await new Greet.PostAuthMesssage({ response: "" }).send()
+      resp = await new Greet.PostAuthMessage({ response: "" }).send()
     }
 
     if (resp instanceof Greet.Error) {
