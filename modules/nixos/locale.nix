@@ -31,6 +31,7 @@
       noto-fonts-color-emoji
       nerd-fonts.jetbrains-mono
       hackgen-nf-font
+      udev-gothic-nf # JetBrains Mono + BIZ UDゴシック の合成。Rio 用
       font-awesome
       ipaexfont
     ];

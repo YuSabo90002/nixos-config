@@ -76,8 +76,12 @@ in
         opacity = 0.85;
       };
       margin = [ 8 ];
+      # Rio は fontconfig のフォールバック順を使わず独自に CJK を探すため、
+      # 漢字が中国語字形になったり、和欧でベースラインがずれたりする。
+      # 欧文 JetBrains Mono + 和文 BIZ UDゴシック を 1 本に合成した UDEV Gothic を使い、
+      # フォールバック自体を起こさない (NFLG = 半角:全角 1:2 + リガチャ有り)。
       fonts = {
-        family = "JetBrainsMono Nerd Font";
+        family = "UDEV Gothic NFLG";
         size = 17; # 単位が alacritty (pt) と違う。見た目で要調整
       };
       cursor = {
