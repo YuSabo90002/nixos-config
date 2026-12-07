@@ -10,6 +10,29 @@ let
 
   # unfree のため autoWire に乗らず pkgs/ 側に置いてある (pkgs/README.md 参照)
   moshi-hook = pkgs.callPackage ../../pkgs/moshi-hook { };
+
+  # Discord 1.0.171 は旧モジュールアップデータが無くなり、build_info.json に
+  # disableUpdater + localModulesRoot が無いと同梱モジュールを読まず
+  # "Cannot find module 'discord_desktop_core'" で起動しない。
+  # nixpkgs #596428 (2026-12-02 master マージ) と同じ修正を当てる。
+  # 上流修正が届いたら自動で素の unstable.discord に戻り、評価時に削除を促す警告を出す。
+  discordFixedUpstream = lib.hasInfix "localModulesRoot"
+    (pkgs.unstable.discord.unwrappedDiscord.postInstall or "");
+  discord = if discordFixedUpstream then
+    lib.warn "modules/home/default.nix: Discord の build_info.json 修正が nixpkgs に入ったので discord の override を削除してよい"
+      pkgs.unstable.discord
+  else pkgs.unstable.discord.override {
+    unwrappedDiscord = pkgs.unstable.discord.unwrappedDiscord.overrideAttrs (old: {
+      nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.jq ];
+      postInstall = (old.postInstall or "") + ''
+        for app in $out/opt/*/; do
+          jq --arg root "''${app}modules" '. + { disableUpdater: true, localModulesRoot: $root }' \
+            "$app/resources/build_info.json" > build_info.json
+          install -m444 build_info.json "$app/resources/build_info.json"
+        done
+      '';
+    });
+  };
 in {
   imports = [
     inputs.ags.homeManagerModules.default
@@ -50,7 +73,7 @@ in {
     moshi-hook
     # GSD Pi。FHS 環境内で XDG data 配下に npm install して動く (packages/gsd-pi 参照)
     gsd-pi
-    unstable.discord
+    discord
     unstable.pear-desktop
     pavucontrol
     # Windows VM。コンテナランタイムは rootless podman を使う (インストール時に選択)。
