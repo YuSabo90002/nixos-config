@@ -346,7 +346,10 @@ function MediaSection() {
     <box cssClasses={["panel-section", "media-section"]} orientation={Gtk.Orientation.VERTICAL} spacing={8}>
       <With value={players}>
         {(ps) => {
-          const player = ps[0]
+          // rmpc で操作している Mopidy (mpd) を最優先。ブラウザ等が同時に MPRIS を
+          // 出していても、パネルのボタンが Mopidy 以外に効かないようにする
+          const player =
+            ps.find((p) => p.busName === "org.mpris.MediaPlayer2.mopidy") ?? ps[0]
           if (!player) {
             return (
               <box spacing={8}>

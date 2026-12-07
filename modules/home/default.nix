@@ -42,6 +42,7 @@ in {
     ./terminal.nix
     ./editors.nix
     ./tmux.nix
+    ./music
   ];
 
   home = {
