@@ -6,7 +6,7 @@
 ---- 変数 ----
 ------------------
 local mod      = "SUPER"
-local terminal = "alacritty"
+local terminal = "rio"
 local menu     = "ags request -i yuta-shell toggle-launcher"
 
 -- モニター定義とワークスペース割り当ては、このファイルの手前に
