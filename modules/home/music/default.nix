@@ -67,6 +67,11 @@ in
       mopidy-mpris
     ];
     settings = {
+      # YouTube の Opus はデコードすると 0 dBFS を超える (+1〜2 dB) 曲が多い。
+      # 既定の autoaudiosink だと pulsesink が S16LE で繋がり、超えた分が整数化で
+      # 1 曲あたり数百〜千サンプル単位でクリップしてプチ・ジリ音になる。
+      # float のまま PipeWire に渡し、シンク音量 (float 演算) で下げてから整数化させる。
+      audio.output = "audioconvert ! audio/x-raw,format=F32LE ! autoaudiosink";
       mpd = {
         # tailnet などから触らせない。外から操作したくなったらここを広げる
         hostname = "127.0.0.1";
