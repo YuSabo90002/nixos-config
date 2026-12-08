@@ -61,19 +61,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # 自作の日本語入力メソッド。canonical は private な sekka-workspace モノレポで、
-    # この2つはそこからのミラー。タグ指定なので nix flake update では動かない。
-    # 上げるときは両方のタグを書き換えて overlays/default.nix の version も揃える。
+    # 自作の日本語入力メソッド (fcitx5 アドオン + master 辞書)。上流 flake を正規ルートで使う。
+    # タグ指定なので nix flake update では動かない。上げるときはタグを書き換える。
+    # nixpkgs は follows させない: させると sekka.cachix.org のキャッシュが効かず
+    # libsekka (Rust) と辞書を手元でビルドすることになる。
     # 開発中のツリーを試すときは
-    #   nix run .#activate -- --override-input fcitx5-sekka ~/Documents/sekka-fcitx5/fcitx5-sekka
-    libsekka = {
-      url = "github:YuSabo90002/libsekka/v0.11.0";
-      flake = false;
-    };
-    fcitx5-sekka = {
-      url = "github:YuSabo90002/fcitx5-sekka/v0.11.0";
-      flake = false;
-    };
+    #   nix run .#activate -- --override-input sekka ~/Documents/sekka-fcitx5/fcitx5-sekka
+    sekka.url = "github:YuSabo90002/fcitx5-sekka/v0.13.0";
 
     # グリーター用 (コミットハッシュ固定、nix flake updateで更新されない)
     ags-greeter = {

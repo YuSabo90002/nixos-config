@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{ pkgs, flake, ... }: {
   time.timeZone = "Asia/Tokyo";
 
   i18n.defaultLocale = "ja_JP.UTF-8";
@@ -52,12 +52,11 @@
       fcitx5-skk
       fcitx5-gtk
 
-      # 自作の入力メソッド。DictionaryPath は設定せず空のままにしておく:
-      # 空なら StandardPaths で sekka/master-dict.db を探索し、fcitx5-with-addons の
-      # ラッパーが symlinkJoin の share を XDG_DATA_DIRS に足すので sekka-dict が
+      # 自作の入力メソッド (上流 flake)。master 辞書も同梱。DictionaryPath は設定せず
+      # 空のままにしておく: 空なら StandardPaths で sekka/master-dict.db を探索し、
+      # fcitx5-with-addons のラッパーが symlinkJoin の share を XDG_DATA_DIRS に足すので
       # 見つかる。明示パスを書くと探索へのフォールバックが無効になる。
-      fcitx5-sekka
-      sekka-dict
+      flake.inputs.sekka.packages.${pkgs.stdenv.hostPlatform.system}.default
 
       # Meltype (半角/全角 不要の日英自動判別)。pkgs/meltype 参照
       meltype

@@ -157,20 +157,26 @@
         "type": "github"
       }
     },
-    "fcitx5-sekka": {
-      "flake": false,
+    "fenix": {
+      "inputs": {
+        "nixpkgs": [
+          "sekka",
+          "libsekka",
+          "nixpkgs"
+        ],
+        "rust-analyzer-src": "rust-analyzer-src"
+      },
       "locked": {
-        "lastModified": 1796304371,
-        "narHash": "sha256-5gkV+Tz4l7cKn3WVNI+X9RujwepMwPHO8G4WzcnCNio=",
-        "owner": "YuSabo90002",
-        "repo": "fcitx5-sekka",
-        "rev": "4c84138b1f32d4013ac81dad08b29c905653f41e",
+        "lastModified": 1796280232,
+        "narHash": "sha256-rghpZoX1QzyTLvqeTvpV+Jd/3SrFhipPjMGkPeqfRlI=",
+        "owner": "nix-community",
+        "repo": "fenix",
+        "rev": "188b3e721ce8385991be5e9f69f7f47b3ca4e8c2",
         "type": "github"
       },
       "original": {
-        "owner": "YuSabo90002",
-        "ref": "v0.11.0",
-        "repo": "fcitx5-sekka",
+        "owner": "nix-community",
+        "repo": "fenix",
         "type": "github"
       }
     },
@@ -296,18 +302,21 @@
       }
     },
     "libsekka": {
-      "flake": false,
+      "inputs": {
+        "fenix": "fenix",
+        "nixpkgs": "nixpkgs_5"
+      },
       "locked": {
-        "lastModified": 1796304368,
-        "narHash": "sha256-smDwb+Cv/cQLupntX7NWHsSW7cSWLbNGmnuYTrh+ajY=",
+        "lastModified": 1796658375,
+        "narHash": "sha256-SRHgQezZub/PCpmnGC5j82gAgOGXtpQHzpDZBFgY+Zs=",
         "owner": "YuSabo90002",
         "repo": "libsekka",
-        "rev": "842cca7643c26d029a70231ea6a487ab2b9de140",
+        "rev": "9f1c230eceff8a9c67223a1c5aa1e6b1b5ab8515",
         "type": "github"
       },
       "original": {
         "owner": "YuSabo90002",
-        "ref": "v0.11.0",
+        "ref": "v0.13.0",
         "repo": "libsekka",
         "type": "github"
       }
@@ -463,6 +472,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_5": {
+      "locked": {
+        "lastModified": 1796208495,
+        "narHash": "sha256-G8xrdE/SekvMGFcFUBT6yRhWtfuewfq9tCb70HiSy3k=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "ddb397fda8b255035d717e1d2b9170f57a8edfc7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-26.11",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixvim": {
       "inputs": {
         "flake-parts": "flake-parts_3",
@@ -491,18 +516,34 @@
         "astal": "astal",
         "astal-greeter": "astal-greeter",
         "disko": "disko",
-        "fcitx5-sekka": "fcitx5-sekka",
         "flake-parts": "flake-parts",
         "herdr": "herdr",
         "home-manager": "home-manager",
-        "libsekka": "libsekka",
         "llm-agents": "llm-agents",
         "nix-vscode-extensions": "nix-vscode-extensions",
         "nixos-unified": "nixos-unified",
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixvim": "nixvim",
+        "sekka": "sekka",
         "zen-browser": "zen-browser"
+      }
+    },
+    "rust-analyzer-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796251981,
+        "narHash": "sha256-oO9ay570Gi9leAKeCirVCWvhBE4lWFN2e7TeRVXUTrM=",
+        "owner": "rust-lang",
+        "repo": "rust-analyzer",
+        "rev": "c70bd53da4336574a88eabd0ad7e35bc63e43b96",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rust-lang",
+        "ref": "nightly",
+        "repo": "rust-analyzer",
+        "type": "github"
       }
     },
     "rust-overlay": {
@@ -523,6 +564,30 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "sekka": {
+      "inputs": {
+        "libsekka": "libsekka",
+        "nixpkgs": [
+          "sekka",
+          "libsekka",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796659871,
+        "narHash": "sha256-E2Q6oso+TMsFw8nRmt0H4S+CDPyxLXLNjjgKth2YfMU=",
+        "owner": "YuSabo90002",
+        "repo": "fcitx5-sekka",
+        "rev": "89f7a3875d68b2404ec925d0ef716c1489406e05",
+        "type": "github"
+      },
+      "original": {
+        "owner": "YuSabo90002",
+        "ref": "v0.13.0",
+        "repo": "fcitx5-sekka",
         "type": "github"
       }
     },

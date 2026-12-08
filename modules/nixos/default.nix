@@ -28,9 +28,13 @@ in {
       experimental-features = [ "nix-command" "flakes" "configurable-impure-env" ];
       flake-registry = "";
       nix-path = config.nix.nixPath;
-      extra-substituters = [ "https://cache.numtide.com" ];
+      extra-substituters = [
+        "https://cache.numtide.com"
+        "https://sekka.cachix.org" # 自作 IM (flake input sekka) の CI ビルド結果
+      ];
       extra-trusted-public-keys = [
         "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+        "sekka.cachix.org-1:CimVZFeBBtflAG4Qh2yt4v/ap/20a5cwX3eIV1La0QM="
       ];
 
       # crates.io は User-Agent に "curl" を含むリクエストを 403 で弾く。

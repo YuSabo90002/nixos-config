@@ -13,22 +13,6 @@
     };
   })
 
-  # 自作の日本語入力メソッド (sekka)。flake input を src に渡す必要があるので
-  # packages/ の autoWire (pkgs.callPackage <dir> { }) には乗らない。
-  # overlay にしておくと fcitx5-sekka -> libsekka -> sekka-dict の相互参照が
-  # callPackage 任せで解決する。
-  (final: _prev: {
-    libsekka = final.callPackage ../pkgs/libsekka {
-      src = inputs.libsekka;
-      version = "0.11.0";
-    };
-    sekka-dict = final.callPackage ../pkgs/sekka-dict { };
-    fcitx5-sekka = final.callPackage ../pkgs/fcitx5-sekka {
-      src = inputs.fcitx5-sekka;
-      version = "0.11.0";
-    };
-  })
-
   # Meltype (日本語入力, fcitx5 アドオン)。pkgs/meltype 参照
   (final: _prev: {
     meltype = final.callPackage ../pkgs/meltype { };
