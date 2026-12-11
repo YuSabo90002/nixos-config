@@ -123,3 +123,8 @@ window.Greeter {
     opacity: 1;
   }
 }
+
+// 認証中は入力欄をロックし、薄く表示する
+.greeter-busy {
+  opacity: 0.6;
+}

@@ -74,6 +74,11 @@ export default function Greeter(gdkmonitor: Gdk.Monitor | null) {
     loggingIn = true
     setError("")
     overlay.remove_css_class("greeter-shake")
+    // 認証〜セッション開始 (または失敗) までは入力欄を編集不可にする。
+    // sensitive=false だとフォーカスが外れるので editable で止める。
+    // 成功時は compositor が終了するまでロックしたままにする。
+    entry.editable = false
+    overlay.add_css_class("greeter-busy")
 
     printerr(`[greeter] login attempt: user=${username}, cmd=${sessionCmd}`)
 
@@ -86,6 +91,8 @@ export default function Greeter(gdkmonitor: Gdk.Monitor | null) {
       printerr(`[greeter] login error: ${msg}`)
       setError(msg)
       entry.set_text("")
+      entry.editable = true
+      overlay.remove_css_class("greeter-busy")
       // シェイク + 赤フラッシュ
       overlay.add_css_class("greeter-shake")
       timeout(450, () => {
