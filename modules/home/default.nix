@@ -6,6 +6,7 @@ let
   inherit (inputs.self.packages.${pkgs.stdenv.hostPlatform.system})
     claude-code-seccomp
     gsd-pi
+    openecraft
     ;
 
   # unfree のため autoWire に乗らず pkgs/ 側に置いてある (pkgs/README.md 参照)
@@ -65,6 +66,8 @@ in {
     unstable.volta
     nmap
     drawio
+    # 電気 CAE (回路図・盤レイアウト)。上流のビルド済み tar.gz (packages/openecraft 参照)
+    openecraft
     gimp3
     unstable.ouch
     vlc
