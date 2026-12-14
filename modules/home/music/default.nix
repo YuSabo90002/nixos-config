@@ -72,6 +72,9 @@ in
       # 1 曲あたり数百〜千サンプル単位でクリップしてプチ・ジリ音になる。
       # float のまま PipeWire に渡し、シンク音量 (float 演算) で下げてから整数化させる。
       audio.output = "audioconvert ! audio/x-raw,format=F32LE ! autoaudiosink";
+      # 終了時のキュー・再生位置・リピート等を保存し、次の起動時に戻す
+      # (~/.local/share/mopidy/core/state.json.gz)。自動再生はしない
+      core.restore_state = true;
       mpd = {
         # tailnet などから触らせない。外から操作したくなったらここを広げる
         hostname = "127.0.0.1";
