@@ -67,7 +67,7 @@
     # libsekka (Rust) と辞書を手元でビルドすることになる。
     # 開発中のツリーを試すときは
     #   nix run .#activate -- --override-input sekka ~/Documents/sekka-fcitx5/fcitx5-sekka
-    sekka.url = "github:YuSabo90002/fcitx5-sekka/v0.13.0";
+    sekka.url = "github:YuSabo90002/fcitx5-sekka";
 
     # グリーター用 (コミットハッシュ固定、nix flake updateで更新されない)
     ags-greeter = {
