@@ -7,6 +7,7 @@ let
     claude-code-seccomp
     gsd-pi
     openecraft
+    orca-ide
     ;
 
   # unfree のため autoWire に乗らず pkgs/ 側に置いてある (pkgs/README.md 参照)
@@ -68,6 +69,12 @@ in {
     drawio
     # 電気 CAE (回路図・盤レイアウト)。上流のビルド済み tar.gz (packages/openecraft 参照)
     openecraft
+    # AI エージェント並列実行 IDE。上流 AppImage を包む (packages/orca-ide 参照)
+    # nixpkgs に入ったら評価時に警告を出す (PR #585502 / #591444 / #596304 が open 中)。
+    # 名前は orca-ide か orca-ade のどちらかになりそう
+    (lib.warnIf (lib.any (n: pkgs.unstable ? ${n} || pkgs ? ${n}) [ "orca-ide" "orca-ade" ])
+      "orca-ide が nixpkgs に入りました。unstable 版に切り替えて packages/orca-ide を削除してください"
+      orca-ide)
     gimp3
     unstable.ouch
     vlc
