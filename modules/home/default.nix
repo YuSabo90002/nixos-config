@@ -76,6 +76,7 @@ in {
       "orca-ide が nixpkgs に入りました。unstable 版に切り替えて packages/orca-ide を削除してください"
       orca-ide)
     gimp3
+    inkscape
     unstable.ouch
     vlc
 
