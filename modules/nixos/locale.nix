@@ -34,6 +34,8 @@
       udev-gothic-nf # JetBrains Mono + BIZ UDゴシック の合成。Rio 用
       font-awesome
       ipaexfont
+      # Outfit は単体パッケージが無いので google-fonts から抜き出す (可変フォント 1 本)
+      (google-fonts.override { fonts = [ "Outfit" ]; })
     ];
     fontconfig = {
       defaultFonts = {
