@@ -27,4 +27,20 @@
       };
     }];
   };
+
+  # スキャナ。DCP-L2540DW は eSCL (AirScan) に応答しない (404) ので
+  # driverless の sane-airscan は使えず、Brother 純正の brscan4 (unfree) を使う。
+  # nodename はプリンタと同じ mDNS 名で、IP が変わっても追従させる。
+  hardware.sane = {
+    enable = true;
+    brscan4 = {
+      enable = true;
+      netDevices.home = {
+        model = "DCP-L2540DW";
+        nodename = "BRWE89EB4310576.local";
+      };
+    };
+  };
+
+  environment.systemPackages = [ pkgs.simple-scan ];
 }
