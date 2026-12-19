@@ -153,6 +153,10 @@ in {
         Layout=
 
         [Groups/0/Items/3]
+        Name=fluentim
+        Layout=
+
+        [Groups/0/Items/4]
         Name=keyboard-us
         Layout=
 

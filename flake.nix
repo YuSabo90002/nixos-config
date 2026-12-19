@@ -69,6 +69,10 @@
     #   nix run .#activate -- --override-input sekka ~/Documents/sekka-fcitx5/fcitx5-sekka
     sekka.url = "github:YuSabo90002/fcitx5-sekka";
 
+    # 自作の暗黙確定型 IM (fcitx5 アドオン + Mitsume 組み込み)。x86_64-linux 専用。
+    # 上流は nixpkgs をコミット固定しているので follows させない (ビルド環境を上流と揃える)。
+    fluentim.url = "github:YuSabo90002/fluentim";
+
     # グリーター用 (コミットハッシュ固定、nix flake updateで更新されない)
     ags-greeter = {
       url = "github:aylur/ags/bbee2f18939f1ec7ff720e717cf305e73635628f";
