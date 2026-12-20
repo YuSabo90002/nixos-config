@@ -100,7 +100,6 @@ in {
     package = pkgs.unstable.hyprlock;
     settings = {
       general = {
-        grace = 3;
         hide_cursor = true;
         ignore_empty_input = true;
       };
@@ -144,7 +143,7 @@ in {
         }
         {
           monitor = primary.output;
-          text = "cmd[60000] date +'%m/%d (%a)'";
+          text = "cmd[update:60000] date +'%m/%d (%a)'";
           color = "rgba(117, 113, 94, 1)";
           font_size = 20;
           font_family = "JetBrainsMono Nerd Font";
@@ -170,9 +169,14 @@ in {
     package = pkgs.unstable.hypridle;
     settings = {
       general = {
-        lock_cmd = "pidof hyprlock || hyprlock";
+        # ロック前に fcitx5 を keyboard-us へ切り替え、解除後に元の IM へ戻す。
+        # ロック直前にフォーカスしていたアプリの text-input が有効なままだと
+        # fcitx5 がキーボードを grab し続け、skk/sekka 等のかなモードでは
+        # 打鍵が前のアプリ宛ての preedit に吸われて hyprlock に届かない
+        # (Enter だけ素通りして "Ignoring empty input" になる)。
+        lock_cmd = "pidof hyprlock || { im=$(fcitx5-remote -n 2>/dev/null); fcitx5-remote -s keyboard-us; hyprlock; [ -n \"$im\" ] && fcitx5-remote -s \"$im\"; }";
         before_sleep_cmd = "loginctl lock-session";
-        after_sleep_cmd = "hyprctl dispatch dpms on && sleep 2 && systemctl --user restart ags.service";
+        after_sleep_cmd = "hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })' && sleep 2 && systemctl --user restart ags.service";
       };
 
       listener = [
@@ -184,11 +188,13 @@ in {
         {
           # ロックから 1 分後にパネルを消す。ノートではバックライトが最大の
           # 電力食いなので、ロックだけして点けたままにしない。
+          # Lua 設定では hyprctl dispatch の引数が Lua 式になるので
+          # 旧来の `dpms off` は構文エラーで黙って何もしない。
           # 復帰時の dpms on は general.after_sleep_cmd と重複しても害はない
           # (既に on の状態で on を投げるのは no-op)。
           timeout = 660;
-          on-timeout = "hyprctl dispatch dpms off";
-          on-resume = "hyprctl dispatch dpms on";
+          on-timeout = "hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })'";
+          on-resume = "hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'";
         }
       ];
     };
