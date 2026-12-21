@@ -1,3 +1,4 @@
+import { createRoot } from "ags"
 import { Gdk, Gtk } from "ags/gtk4"
 import app from "ags/gtk4/app"
 import style from "./style.scss"
@@ -37,46 +38,50 @@ app.start({
     // ときは未設定になるので、Hyprland が返す先頭のモニターで代用する。
     const MAIN_MONITOR = GLib.getenv("PRIMARY_MONITOR") ?? hyprland.monitors[0]?.name ?? ""
 
-    // モニター名でバーを管理（Hyprland IDはGDKインデックスと一致しない場合がある）
-    const bars = new Map<string, Gtk.Widget>()
-    const calendars = new Map<string, Gtk.Widget>()
-    let panel: Gtk.Widget | null = null
+    // モニター名でバー一式を管理（Hyprland IDはGDKインデックスと一致しない場合がある）
+    //
+    // monitor-added / items-changed のシグナルハンドラは gnim の追跡スコープ
+    // (Scope.current) の外で走る。そこで素の JSX を作ると For などが
+    // "cannot get scope: out of tracking context" で例外を投げてバーが出来ない。
+    // DP モニターは DPMS off で切断扱いになり、復帰時にこの経路でバーを
+    // 作り直すので、モニターごとに createRoot で独立したスコープを持たせ、
+    // 削除時に dispose して購読も解放する。
+    type MonitorWidgets = { windows: Gtk.Widget[]; dispose: () => void }
+    const perMonitor = new Map<string, MonitorWidgets>()
 
     const ensureBar = (monitor: { id: number; name: string }) => {
-      if (!bars.has(monitor.name)) {
-        const gdkMon = findGdkMonitor(monitor.name)
-        if (gdkMon) {
-          bars.set(monitor.name, Bar(gdkMon, monitor.name === MAIN_MONITOR))
-          if (!calendars.has(monitor.name)) {
-            calendars.set(monitor.name, CalendarPopup(gdkMon))
-          }
-          if (monitor.name === MAIN_MONITOR) {
-            if (!panel) panel = StatusPanel(gdkMon)
-          }
-        }
+      if (perMonitor.has(monitor.name)) return
+      const gdkMon = findGdkMonitor(monitor.name)
+      if (!gdkMon) return
+      const isMain = monitor.name === MAIN_MONITOR
+      try {
+        perMonitor.set(monitor.name, createRoot((dispose) => {
+          const windows = [Bar(gdkMon, isMain), CalendarPopup(gdkMon)]
+          if (isMain) windows.push(StatusPanel(gdkMon))
+          return { windows, dispose }
+        }))
+      } catch (e) {
+        console.error(`バーの作成に失敗 (${monitor.name}):`, e)
       }
+    }
+
+    const removeBar = (name: string) => {
+      const entry = perMonitor.get(name)
+      if (!entry) return
+      perMonitor.delete(name)
+      for (const w of entry.windows) (w as Gtk.Window).close()
+      entry.dispose()
     }
 
     hyprland.connect("monitor-added", (_, monitor) => {
       ensureBar(monitor)
     })
 
-    hyprland.connect("monitor-removed", (_, id) => {
-      // monitor-removedはidで来るので、対応するモニターを探す
-      for (const [name, widget] of bars) {
-        // 残っているHyprlandモニターに含まれない名前のバーを削除
-        const stillExists = hyprland.monitors.some((m: { name: string }) => m.name === name)
-        if (!stillExists) {
-          widget.close()
-          bars.delete(name)
-          if (calendars.has(name)) {
-            calendars.get(name)!.close()
-            calendars.delete(name)
-          }
-          if (name === MAIN_MONITOR) {
-            if (panel) { panel.close(); panel = null }
-          }
-          break
+    hyprland.connect("monitor-removed", () => {
+      // monitor-removedはidで来るので、残っているHyprlandモニターに含まれない名前を消す
+      for (const name of [...perMonitor.keys()]) {
+        if (!hyprland.monitors.some((m: { name: string }) => m.name === name)) {
+          removeBar(name)
         }
       }
     })
