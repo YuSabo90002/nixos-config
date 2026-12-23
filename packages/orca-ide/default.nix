@@ -12,11 +12,11 @@
 # 更新は version を上げて hash を差し替えるだけ (AppImage 名はバージョン無し)。
 let
   pname = "orca-ide";
-  version = "1.4.310";
+  version = "1.4.319";
 
   src = fetchurl {
     url = "https://github.com/stablyai/orca/releases/download/v${version}/orca-linux.AppImage";
-    hash = "sha256-S8hNwKARQzUdYK8ECdPkrdVAs2T/kPNBwewhOYDOmG8=";
+    hash = "sha256-4rY2vrHD5c9re1Ov9I39WkLrLPtibEEpM3jFSGcqaVE=";
   };
 
   contents = appimageTools.extract { inherit pname version src; };
