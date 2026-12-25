@@ -46,31 +46,61 @@ app.start({
     // DP モニターは DPMS off で切断扱いになり、復帰時にこの経路でバーを
     // 作り直すので、モニターごとに createRoot で独立したスコープを持たせ、
     // 削除時に dispose して購読も解放する。
-    type MonitorWidgets = { windows: Gtk.Widget[]; dispose: () => void }
+    //
+    // 破棄は close() ではなく destroy() で行う。GTK4 の gtk_window_close() は
+    // 未 realize のウィンドウに対して何もしない。モニター切断中は
+    // gtk4-layer-shell がサーフェスを unrealize していることがあり、close() が
+    // 素通りしたバーが復帰時に出力未指定のまま再マップされ、別モニターに
+    // 重なって「バーが増える」原因になっていた。
+    //
+    // また Hyprland の IPC と Wayland の wl_output は別経路なので、monitor-added
+    // の時点で GDK 側にはまだ切断前の (直後に invalidate される) Gdk.Monitor が
+    // 残っていることがある。それで作ったバーは invalidate 時に出力未指定へ
+    // 落とされるため、invalidate を受けたら作り直す。
+    type MonitorWidgets = { gdkMon: Gdk.Monitor; windows: Gtk.Window[]; dispose: () => void }
     const perMonitor = new Map<string, MonitorWidgets>()
-
-    const ensureBar = (monitor: { id: number; name: string }) => {
-      if (perMonitor.has(monitor.name)) return
-      const gdkMon = findGdkMonitor(monitor.name)
-      if (!gdkMon) return
-      const isMain = monitor.name === MAIN_MONITOR
-      try {
-        perMonitor.set(monitor.name, createRoot((dispose) => {
-          const windows = [Bar(gdkMon, isMain), CalendarPopup(gdkMon)]
-          if (isMain) windows.push(StatusPanel(gdkMon))
-          return { windows, dispose }
-        }))
-      } catch (e) {
-        console.error(`バーの作成に失敗 (${monitor.name}):`, e)
-      }
-    }
 
     const removeBar = (name: string) => {
       const entry = perMonitor.get(name)
       if (!entry) return
       perMonitor.delete(name)
-      for (const w of entry.windows) (w as Gtk.Window).close()
+      for (const w of entry.windows) w.destroy()
       entry.dispose()
+    }
+
+    const ensureBar = (monitor: { id: number; name: string }) => {
+      const gdkMon = findGdkMonitor(monitor.name)
+      const existing = perMonitor.get(monitor.name)
+      if (existing) {
+        // 同じ有効な Gdk.Monitor に載っていればそのまま
+        if (existing.gdkMon === gdkMon && gdkMon.is_valid()) return
+        removeBar(monitor.name)
+      }
+      if (!gdkMon || !gdkMon.is_valid()) return
+      const isMain = monitor.name === MAIN_MONITOR
+      try {
+        const entry = createRoot((dispose) => {
+          const windows = [Bar(gdkMon, isMain), CalendarPopup(gdkMon)] as Gtk.Window[]
+          if (isMain) windows.push(StatusPanel(gdkMon) as Gtk.Window)
+          return { gdkMon, windows, dispose }
+        })
+        perMonitor.set(monitor.name, entry)
+        gdkMon.connect("invalidate", () => {
+          if (perMonitor.get(monitor.name) !== entry) return
+          removeBar(monitor.name)
+          // 新しい Gdk.Monitor が既に来ていれば作り直す (まだなら items-changed で作られる)
+          GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            ensureAll()
+            return GLib.SOURCE_REMOVE
+          })
+        })
+      } catch (e) {
+        console.error(`バーの作成に失敗 (${monitor.name}):`, e)
+      }
+    }
+
+    const ensureAll = () => {
+      for (const monitor of hyprland.monitors) ensureBar(monitor)
     }
 
     hyprland.connect("monitor-added", (_, monitor) => {
@@ -91,17 +121,11 @@ app.start({
     // GDK側の変更でもバー作成を試みる
     const display = Gdk.Display.get_default()!
     const gdkMonitors = display.get_monitors()
-    gdkMonitors.connect("items-changed", () => {
-      for (const monitor of hyprland.monitors) {
-        ensureBar(monitor)
-      }
-    })
+    gdkMonitors.connect("items-changed", () => ensureAll())
 
     // リスナー接続後にモニター一覧をチェック
     // これにより、リスナー接続前に追加されたモニターも漏れなくバーが作成される
-    for (const monitor of hyprland.monitors) {
-      ensureBar(monitor)
-    }
+    ensureAll()
 
     NotificationPopups()
 
