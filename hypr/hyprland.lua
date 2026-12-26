@@ -194,7 +194,7 @@ hl.window_rule({ name = "swayimg-float",      match = { class = "^(swayimg)$" },
 -- その後は通知クリック等で Discord にフォーカスが飛ぶ通常動作に戻す。
 local startupNoFocusOnActivate = hl.window_rule({
     name  = "startup-no-focus-on-activate",
-    match = { class = "^(discord|com.github.th-ch.youtube-music)$" },
+    match = { class = "^(discord)$" },
     focus_on_activate = false,
 })
 
@@ -203,6 +203,5 @@ local startupNoFocusOnActivate = hl.window_rule({
 -------------------
 hl.on("hyprland.start", function()
     hl.exec_cmd("discord")
-    hl.exec_cmd("pear-desktop")
     hl.timer(function() startupNoFocusOnActivate:set_enabled(false) end, { timeout = 60000, type = "oneshot" })
 end)
