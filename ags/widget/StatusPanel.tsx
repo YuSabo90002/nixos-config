@@ -3,6 +3,7 @@ import { Astal, Gdk, Gtk } from "ags/gtk4"
 import { createPoll } from "ags/time"
 import { readFile } from "ags/file"
 import { exec, execAsync } from "ags/process"
+import GLib from "gi://GLib"
 import Wp from "gi://AstalWp"
 import Mpris from "gi://AstalMpris"
 import Notifd from "gi://AstalNotifd"
@@ -125,16 +126,42 @@ function BatterySection() {
 }
 
 // --- ネットワークセクション ---
+// インターフェース名はマシンごとに違う (enp8s0 / enp0s31f6 等) ので /sys から探す。
+// 物理デバイスだけが device を持つため、lo / tailscale0 / podman 等は除外される。
+function findUpInterfaces() {
+  const base = "/sys/class/net"
+  const exists = (path: string) => GLib.file_test(path, GLib.FileTest.EXISTS)
+  let wired: string | null = null
+  let wireless: string | null = null
+
+  const dir = GLib.Dir.open(base, 0)
+  try {
+    let name: string | null
+    while ((name = dir.read_name()) !== null) {
+      if (!exists(`${base}/${name}/device`)) continue
+      try {
+        if (readFile(`${base}/${name}/operstate`).trim() !== "up") continue
+      } catch {
+        continue // 列挙中に抜かれた USB NIC 等
+      }
+      if (exists(`${base}/${name}/wireless`)) wireless ??= name
+      else wired ??= name
+    }
+  } finally {
+    dir.close()
+  }
+  return { wired, wireless }
+}
+
 function getNetworkState() {
   try {
-    const ethState = readFile("/sys/class/net/enp8s0/operstate").trim()
-    if (ethState === "up") {
+    const { wired, wireless } = findUpInterfaces()
+    if (wired) {
       return { icon: "network-wired-symbolic", label: "有線接続", connected: true }
     }
-    const wlanState = readFile("/sys/class/net/wlan0/operstate").trim()
-    if (wlanState === "up") {
+    if (wireless) {
       try {
-        const out = exec(["networkctl", "status", "wlan0"])
+        const out = exec(["networkctl", "status", wireless])
         const apLine = out.split("\n").find((l) => l.includes("Wi-Fi access point"))
         const match = apLine?.match(/Wi-Fi access point:\s*(.+?)\s*\(/)
         const ssid = match?.[1] || "WiFi"
