@@ -57,6 +57,7 @@ export default function NotificationPopups() {
 
   return (
     <window
+      namespace="notification-popups"
       name="notification-popups"
       anchor={TOP | RIGHT}
       cssClasses={["NotificationPopups"]}

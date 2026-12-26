@@ -15,6 +15,7 @@ export default function CalendarPopup(gdkmonitor: Gdk.Monitor) {
 
   const win = (
     <window
+      namespace={`calendar-popup-${gdkmonitor.get_connector()}`}
       visible={openMonitor((m) => m === gdkmonitor.get_connector())}
       name={`calendar-popup-${gdkmonitor.get_connector()}`}
       gdkmonitor={gdkmonitor}

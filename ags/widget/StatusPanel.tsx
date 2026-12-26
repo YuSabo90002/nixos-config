@@ -600,6 +600,7 @@ export default function StatusPanel(gdkmonitor: Gdk.Monitor) {
 
   const win = (
     <window
+      namespace={`status-panel-${gdkmonitor.get_connector()}`}
       visible={false}
       name={`status-panel-${gdkmonitor.get_connector()}`}
       gdkmonitor={gdkmonitor}

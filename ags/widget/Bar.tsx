@@ -55,6 +55,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor, isMain: boolean) {
 
   const win = (
     <window
+      namespace={`bar-${gdkmonitor.get_connector()}`}
       visible
       name={`bar-${gdkmonitor.get_connector()}`}
       gdkmonitor={gdkmonitor}

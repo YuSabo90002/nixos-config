@@ -159,6 +159,7 @@ export default function Launcher(gdkmonitor: Gdk.Monitor) {
 
   const win = (
     <window
+      namespace="launcher"
       visible={false}
       name="Launcher"
       gdkmonitor={gdkmonitor}

@@ -15,7 +15,10 @@ const settings = Gtk.Settings.get_default()!
 settings.gtkApplicationPreferDarkTheme = true
 
 // Hyprlandのモニター名からGdkMonitorを探す
-function findGdkMonitor(name: string): Gdk.Monitor | null {
+// 接続直後の Gdk.Monitor は connector がまだ null のことがあるので、
+// 名前が空のときは何にもマッチさせない (null === null で誤マッチする)。
+function findGdkMonitor(name: string | null): Gdk.Monitor | null {
+  if (!name) return null
   const display = Gdk.Display.get_default()!
   const monitors = display.get_monitors()
   for (let i = 0; i < monitors.get_n_items(); i++) {
@@ -68,7 +71,12 @@ app.start({
       entry.dispose()
     }
 
-    const ensureBar = (monitor: { id: number; name: string }) => {
+    // 再接続の直後は AstalHyprland の monitors にも name が null のモニターが
+    // 一瞬載る。これを通すと "null" をキーにしたバー一式が作られて二重になり、
+    // openMonitor (null) と connector (null) が一致してカレンダーまで開いていた。
+    // 名前が確定した時点の monitor-added / items-changed で作られるので無視する。
+    const ensureBar = (monitor: { id: number; name: string | null }) => {
+      if (!monitor.name) return
       const gdkMon = findGdkMonitor(monitor.name)
       const existing = perMonitor.get(monitor.name)
       if (existing) {
