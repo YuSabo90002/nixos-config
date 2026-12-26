@@ -14,3 +14,8 @@ autowire 側に無いため、ディレクトリを分けるのが唯一の逃�
   無いため弾かれる。利用側 (nixosConfigurations の pkgs) は allowUnfree = true。
 
 ここのパッケージは利用箇所から `pkgs.callPackage ../../pkgs/<名前> { }` で直接呼ぶ。
+
+パッケージ以外に、nixpkgs のパッケージへ当てるパッチもここに置く:
+
+- `emacs-sekka/emacs31-aset.patch` — kiyoka/sekka (Emacs) の Emacs 31 対応。
+  `modules/home/editors.nix` から `overrideAttrs` で当てる。

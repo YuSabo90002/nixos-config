@@ -1,0 +1,70 @@
+diff --git a/emacs/sekka-alphabet-lib.el b/emacs/sekka-alphabet-lib.el
+index 2361088..72b987c 100644
+--- a/emacs/sekka-alphabet-lib.el
++++ b/emacs/sekka-alphabet-lib.el
+@@ -23,7 +23,7 @@
+ 
+ (defun sekka-alphabet-han->zen (str)
+   "半角ASCII(! - })を全角(！ - ｝)に変換する."
+-  (let ((result (make-string (length str) ?\ ))
++  (let ((result (make-vector (length str) ?\ ))
+         (i 0))
+     (while (< i (length str))
+       (let* ((c (aref str i))
+@@ -32,11 +32,11 @@
+                     c)))
+         (aset result i zen))
+       (setq i (1+ i)))
+-    result))
++    (concat result)))
+ 
+ (defun sekka-alphabet-zen->han (str)
+   "全角(！ - ｝)を半角ASCII(! - })に変換する."
+-  (let ((result (make-string (length str) ?\ ))
++  (let ((result (make-vector (length str) ?\ ))
+         (i 0))
+     (while (< i (length str))
+       (let* ((c (aref str i))
+@@ -45,7 +45,7 @@
+                     c)))
+         (aset result i han))
+       (setq i (1+ i)))
+-    result))
++    (concat result)))
+ 
+ (defun sekka-alphabet-zenkaku-p (str)
+   "文字列が全て全角アルファベットかどうか."
+diff --git a/emacs/sekka-roman-lib.el b/emacs/sekka-roman-lib.el
+index 26ceced..1ce35cf 100644
+--- a/emacs/sekka-roman-lib.el
++++ b/emacs/sekka-roman-lib.el
+@@ -732,25 +732,25 @@ ROMAN-METHOD は :normal または :azik.
+ 
+ (defun sekka-hiragana->katakana (str)
+   "ひらがなをカタカナに変換する."
+-  (let ((result (copy-sequence str)))
++  (let ((result (vconcat str)))
+     (dotimes (i (length result))
+       (let ((c (aref result i)))
+         (when (and (>= c ?ぁ) (<= c ?ん))
+           (aset result i (+ c (- ?ァ ?ぁ))))
+         (when (= c ?ー)
+           (aset result i ?ー))))
+-    result))
++    (concat result)))
+ 
+ (defun sekka-katakana->hiragana (str)
+   "カタカナをひらがなに変換する."
+-  (let ((result (copy-sequence str)))
++  (let ((result (vconcat str)))
+     (dotimes (i (length result))
+       (let ((c (aref result i)))
+         (when (and (>= c ?ァ) (<= c ?ン))
+           (aset result i (+ c (- ?ぁ ?ァ))))
+         (when (= c ?ー)
+           (aset result i ?ー))))
+-    result))
++    (concat result)))
+ 
+ 
+ ;;; ============================================================

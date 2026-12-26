@@ -123,6 +123,101 @@
     };
   };
 
+  # Emacs (お試し)。Wayland ネイティブの pgtk ビルド。パッケージは package.el を
+  # 使わず Nix で入れる (init.el 側の use-package は :ensure 無しで読むだけ)。
+  programs.emacs = {
+    enable = true;
+    package = pkgs.emacs-pgtk;
+    extraPackages = epkgs: with epkgs; [
+      # 全言語の tree-sitter 文法 (nix-ts-mode などが使う)
+      treesit-grammars.with-all-grammars
+      monokai-pro-theme
+      # ミニバッファ補完一式
+      vertico
+      orderless
+      marginalia
+      consult
+      # バッファ内補完 (eglot の補完候補をポップアップ表示)
+      corfu
+      nix-ts-mode
+      magit
+      # 日本語入力 (kiyoka/sekka, MELPA)。自作 IM の fcitx5-sekka とは別物。
+      # Emacs 31 からマルチバイト文字列への非 ASCII 文字の aset がエラーになり、
+      # かな変換 (sekka-hiragana->katakana 等) で変換が全く効かなくなるので、
+      # ベクタで組み立てて concat で文字列に戻すパッチを当てる。上流が直したら外す
+      (sekka.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ../../pkgs/emacs-sekka/emacs31-aset.patch ];
+      }))
+    ];
+    extraConfig = ''
+      ;;; -*- lexical-binding: t -*-
+      ;; 見た目
+      (setq inhibit-startup-screen t)
+      (menu-bar-mode -1)
+      (tool-bar-mode -1)
+      (scroll-bar-mode -1)
+      (global-display-line-numbers-mode 1)
+      (setq display-line-numbers-type 'relative)
+      (column-number-mode 1)
+      (load-theme 'monokai-pro t)
+      ;; 欧文 JetBrains Mono + 和文 BIZ UDゴシック の合成フォント (Rio と同じ)
+      (set-face-attribute 'default nil :family "UDEV Gothic NFLG" :height 120)
+
+      ;; 編集の基本
+      (setq-default indent-tabs-mode nil
+                    tab-width 2)
+      (electric-pair-mode 1)
+      (savehist-mode 1)
+      (recentf-mode 1)
+      (save-place-mode 1)
+      (global-auto-revert-mode 1)
+      ;; バックアップ・自動保存ファイルを作業ディレクトリに散らかさない
+      (setq make-backup-files nil
+            auto-save-default nil
+            create-lockfiles nil)
+      ;; init.el は Nix 管理で読み取り専用なので、Customize の書き込み先を逃がす
+      (setq custom-file (locate-user-emacs-file "custom.el"))
+      (load custom-file 'noerror)
+
+      ;; キーバインドのヒント (Emacs 30+ 組み込み)
+      (which-key-mode 1)
+
+      ;; ミニバッファ補完
+      (use-package vertico :init (vertico-mode 1))
+      (use-package orderless
+        :custom
+        (completion-styles '(orderless basic))
+        (completion-category-overrides '((file (styles partial-completion)))))
+      (use-package marginalia :init (marginalia-mode 1))
+      (use-package consult
+        :bind (("C-x b" . consult-buffer)
+               ("C-s" . consult-line)
+               ("M-s r" . consult-ripgrep)
+               ("M-s f" . consult-fd)))
+
+      ;; バッファ内補完
+      (use-package corfu
+        :custom (corfu-auto t)
+        :init (global-corfu-mode 1))
+
+      ;; Nix + LSP (eglot は組み込み)。nixd は extraPackages で PATH に通す
+      (use-package nix-ts-mode
+        :mode "\\.nix\\'"
+        :hook (nix-ts-mode . eglot-ensure))
+      (with-eval-after-load 'eglot
+        (add-to-list 'eglot-server-programs '(nix-ts-mode . ("nixd"))))
+
+      (use-package magit :bind ("C-x g" . magit-status))
+
+      ;; Sekka: ローマ字を打って C-j で変換 (Kanji → 漢字、kanji → かんじ)。
+      ;; 辞書は初回起動時に ~/.emacs.d/sekka/ へ GitHub から自動ダウンロードされる
+      (use-package sekka
+        :config (global-sekka-mode 1))
+    '';
+  };
+  # eglot から nixd / nixfmt が見えるようにユーザー PATH に置く
+  home.packages = [ pkgs.nixd pkgs.nixfmt ];
+
   programs.zed-editor = {
     enable = true;
     package = pkgs.unstable.zed-editor;
