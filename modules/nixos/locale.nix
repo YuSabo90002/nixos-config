@@ -1,4 +1,4 @@
-{ pkgs, flake, ... }: {
+{ config, pkgs, flake, ... }: {
   time.timeZone = "Asia/Tokyo";
 
   i18n.defaultLocale = "ja_JP.UTF-8";
@@ -67,6 +67,25 @@
       meltype
     ];
   };
+
+  # fcitx5-with-addons はラッパーが FCITX_ADDON_DIRS / XDG_DATA_DIRS を自身の store パスに
+  # 固定するので、switch してもログイン時に起動した古いラッパーのアドオン (sekka 等) のまま
+  # 動き続ける。トレイの「再起動」も同じ環境変数を引き継いで再 exec するだけなので効かない。
+  # switch 時に走るユーザー側アクティベーションで、動作中のラッパーが現世代と違えば
+  # autostart ユニットを再起動して新しいラッパーから起動し直す。
+  system.userActivationScripts.fcitx5-restart-on-update.text = ''
+    unit=app-org.fcitx.Fcitx5@autostart.service
+    want=${config.i18n.inputMethod.package}/bin/fcitx5
+    pid=$(${pkgs.systemd}/bin/systemctl --user show -p MainPID --value "$unit" 2>/dev/null || true)
+    if [ -n "$pid" ] && [ "$pid" != 0 ] && [ -r "/proc/$pid/cmdline" ]; then
+      cur=$(${pkgs.coreutils}/bin/tr '\0' '\n' < "/proc/$pid/cmdline" | ${pkgs.coreutils}/bin/head -n1)
+      if [ "$cur" != "$want" ]; then
+        echo "fcitx5 を新しい世代で再起動します ($cur -> $want)"
+        ${pkgs.systemd}/bin/systemctl --user daemon-reload || true
+        ${pkgs.systemd}/bin/systemctl --user restart "$unit" || true
+      fi
+    fi
+  '';
 
   # NTPサーバを日本国内サーバ（NICT）に設定
   services.timesyncd = {
