@@ -46,12 +46,17 @@ export default function Greeter(gdkmonitor: Gdk.Monitor | null) {
       throw new Error(resp.description || "セッション作成失敗")
     }
 
-    if (resp instanceof Greet.AuthMessage) {
-      resp = await new Greet.PostAuthMessage({ response: password }).send()
-    }
+    // PAM 会話にはパスワード要求以外のメッセージ (INFO/ERROR) も混ざる。
+    // 種別を見ずに先頭のメッセージへパスワードを渡すと、それが INFO に吸われて
+    // 本来のパスワードプロンプトには空文字が渡り、必ず認証失敗する。
+    // (例: pam_fprintd が「指を置け」を INFO で先に出すケース)
     while (resp instanceof Greet.AuthMessage) {
-      // INFO/ERROR 等の追加メッセージには空応答で進める
-      resp = await new Greet.PostAuthMessage({ response: "" }).send()
+      const wantsPassword =
+        resp.messageType === Greet.AuthMessageType.SECRET ||
+        resp.messageType === Greet.AuthMessageType.VISIBLE
+      resp = await new Greet.PostAuthMessage({
+        response: wantsPassword ? password : "",
+      }).send()
     }
 
     if (resp instanceof Greet.Error) {

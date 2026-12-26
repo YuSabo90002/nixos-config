@@ -82,10 +82,19 @@ in
       # 確認は: fprintd-verify
       services.fprintd.enable = true;
 
-      # グリーター (AGS greeter) は Greet.login() でパスワード文字列を渡すだけで、
-      # 「指を置け」という PAM プロンプトに応答できない。挿さると指紋待ちで
-      # ログインが固まるのでログイン画面はパスワード専用にする。
-      security.pam.services.greetd.fprintAuth = false;
+      # グリーター (AGS greeter) はパスワード文字列を PAM 会話へ流すだけなので、
+      # 「指を置け」という指紋プロンプトに応答できない。挿さるとログイン画面から
+      # 入れなくなるので、ログイン画面はパスワード専用にする。
+      #
+      # nixpkgs 26.11 の greetd モジュールは useDefaultRules = false にして auth を
+      # `substack login` 一本に差し替えるようになった。このため
+      # `security.pam.services.greetd.fprintAuth = false` は無視され、login スタック
+      # 側の pam_fprintd をそのまま継承してしまう (指紋を登録すると、そちらが先に
+      # プロンプトを出してパスワードを食い、必ず AUTH_ERR になる)。
+      # 実際に外すには継承元である login 側で落とす必要がある。
+      # 副作用としてコンソール (kmscon) のログインプロンプトでも指紋は使えなく
+      # なるが、sudo や polkit では従来どおり使える。
+      security.pam.services.login.fprintAuth = false;
 
       # hyprlock も同様に PAM 会話へパスワードを流す作りだが、こちらは fprintd を
       # D-Bus で直接叩く実装を自前で持っている (auth:fingerprint:enabled、
