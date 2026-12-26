@@ -77,6 +77,8 @@ in {
       orca-ide)
     gimp3
     inkscape
+    # 動画編集 (画面録画のクロップ・リサイズ等)
+    kdePackages.kdenlive
     unstable.ouch
     vlc
 
