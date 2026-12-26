@@ -92,9 +92,10 @@ in
   ];
 
   # ventoy はバイナリブロブを含むため knownVulnerabilities が付いており、
-  # 明示的に許可しないと評価が落ちる。nixpkgs 更新でバージョンが上がったら
-  # ここの文字列も追随させること。
-  nixpkgs.config.permittedInsecurePackages = [ "ventoy-1.1.12" ];
+  # 明示的に許可しないと評価が落ちる。permittedInsecurePackages は
+  # "ventoy-<version>" の完全一致が必要で nixpkgs 更新のたびに壊れるため、
+  # 名前だけ見る述語で許可する。
+  nixpkgs.config.allowInsecurePredicate = pkg: lib.hasPrefix "ventoy" (lib.getName pkg);
 
   # ユーザー定義
   users.mutableUsers = false;
