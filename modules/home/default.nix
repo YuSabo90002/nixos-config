@@ -47,6 +47,8 @@ in {
 
     llm-agents.claude-code
     llm-agents.claude-desktop
+    llm-agents.hermes-agent
+    llm-agents.hermes-desktop
     inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
     # Moshi (iOS ターミナル) のホスト側ヘルパー。クライアントが SSH 越しに
     # `command -v moshi-hook` で存在確認するので PATH に居る必要がある。
