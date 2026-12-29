@@ -63,8 +63,8 @@
       # 暗黙確定型の自作 IM (上流 flake)。mitsume-v1-nano を同梱
       flake.inputs.fluentim.packages.${pkgs.stdenv.hostPlatform.system}.fluentim
 
-      # Meltype (半角/全角 不要の日英自動判別)。pkgs/meltype 参照
-      meltype
+      # Meltype (半角/全角 不要の日英自動判別)。上流 flake、overlays/default.nix 参照
+      fcitx5-meltype
     ];
   };
 

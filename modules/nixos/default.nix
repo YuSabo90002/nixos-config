@@ -31,10 +31,12 @@ in {
       extra-substituters = [
         "https://cache.numtide.com"
         "https://sekka.cachix.org" # 自作 IM (flake input sekka) の CI ビルド結果
+        "https://meltype.cachix.org" # Meltype (flake input meltype) の本体・Mozc・llama.cpp
       ];
       extra-trusted-public-keys = [
         "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
         "sekka.cachix.org-1:CimVZFeBBtflAG4Qh2yt4v/ap/20a5cwX3eIV1La0QM="
+        "meltype.cachix.org-1:6ebYVEN5YbzCI65/He8QbjiSzZPI7tkwni3E3kky9ao="
       ];
 
       # crates.io は User-Agent に "curl" を含むリクエストを 403 で弾く。

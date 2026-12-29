@@ -147,7 +147,7 @@ in {
         Name=skk
         Layout=
 
-        # Meltype はお試し中 (pkgs/meltype)
+        # Meltype はお試し中 (上流 flake)
         [Groups/0/Items/2]
         Name=meltype
         Layout=

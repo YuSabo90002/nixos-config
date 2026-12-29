@@ -13,9 +13,14 @@
     };
   })
 
-  # Meltype (日本語入力, fcitx5 アドオン)。pkgs/meltype 参照
+  # Meltype (日本語入力, fcitx5 アドオン)。上流の overlay は本体ごと手元の nixpkgs
+  # (stable) でビルドし直すので Cachix が効かず、.NET の版次第で壊れもする。
+  # 本体は上流 flake のビルド済み (meltype.cachix.org) をそのまま使い、fcitx5 と ABI を
+  # 揃える必要があるアドオンだけ上流の式を手元の fcitx5 でビルドする。
   (final: _prev: {
-    meltype = final.callPackage ../pkgs/meltype { };
+    fcitx5-meltype = final.callPackage "${inputs.meltype}/nix/fcitx5-meltype/package.nix" {
+      meltype = inputs.meltype.packages.${final.stdenv.hostPlatform.system}.meltype;
+    };
   })
 
   inputs.llm-agents.overlays.shared-nixpkgs

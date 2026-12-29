@@ -73,6 +73,12 @@
     # 上流は nixpkgs をコミット固定しているので follows させない (ビルド環境を上流と揃える)。
     fluentim.url = "github:YuSabo90002/fluentim";
 
+    # Meltype (日本語入力)。1.9.0 から上流が flake を提供している。
+    # タグ指定なので nix flake update では動かない。上げるときはタグを書き換える。
+    # nixpkgs は follows させない: 本体 (.NET NativeAOT)・Mozc・llama.cpp は上流の
+    # nixpkgs でビルドされた meltype.cachix.org のものを使う (overlays/default.nix 参照)。
+    meltype.url = "github:meltype/Meltype/v1.9.0";
+
     # グリーター用 (コミットハッシュ固定、nix flake updateで更新されない)
     ags-greeter = {
       url = "github:aylur/ags/bbee2f18939f1ec7ff720e717cf305e73635628f";
