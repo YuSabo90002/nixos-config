@@ -60,8 +60,8 @@
       # 見つかる。明示パスを書くと探索へのフォールバックが無効になる。
       flake.inputs.sekka.packages.${pkgs.stdenv.hostPlatform.system}.default
 
-      # 暗黙確定型の自作 IM (上流 flake)。mitsume-v1-nano を同梱
-      flake.inputs.fluentim.packages.${pkgs.stdenv.hostPlatform.system}.fluentim
+      # 暗黙確定型の自作 IM (上流 flake の overlay)。mitsume-v1-nano を同梱
+      fluentim
 
       # Meltype (半角/全角 不要の日英自動判別)。上流 flake、overlays/default.nix 参照
       fcitx5-meltype

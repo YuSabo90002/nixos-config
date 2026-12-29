@@ -23,6 +23,9 @@
     };
   })
 
+  # fluentim (暗黙確定型の自作 IM, fcitx5 アドオン)。上流の overlay で pkgs.fluentim を生やす
+  inputs.fluentim.overlays.default
+
   inputs.llm-agents.overlays.shared-nixpkgs
   inputs.nix-vscode-extensions.overlays.default
 ]
